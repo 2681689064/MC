@@ -20,7 +20,7 @@ export default function Header() {
             <h1 className="text-base font-bold tracking-wide text-charcoal-900">
               觅巢
               <span className="ml-1.5 hidden text-sm font-normal text-charcoal-400 sm:inline">
-                天津租房聚合平台
+                天津租房演示
               </span>
             </h1>
           </div>
@@ -39,14 +39,12 @@ export default function Header() {
             仅服务天津
           </span>
           <div className="flex items-center gap-1.5 rounded-full bg-brand-500 px-3 py-1.5 text-sm font-semibold text-white shadow-sm shadow-brand-500/25">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-white" />
-            </span>
-            在线房源 <span className="tabular-nums">{formatNumber(totalCount)}</span> 套
+              <span className="inline-flex h-1.5 w-1.5 rounded-full bg-white" />
+            模拟房源 <span className="tabular-nums">{formatNumber(totalCount)}</span> 套
           </div>
         </div>
       </div>
     </header>
   );
 }
+
