@@ -3,9 +3,9 @@
   "private": true,
   "version": "1.0.0",
   "type": "module",
-  "description": "天津租房聚合平台 - 汇聚多家平台房源，支持个人房东直租",
+  "description": "天津租房平台界面演示 - 使用模拟房源数据展示筛选、地图与租金分析",
   "scripts": {
-    "start": "sh start.sh",
+    "start": "vite",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
@@ -53,3 +53,4 @@
     "vite-tsconfig-paths": "^5.1.4"
   }
 }
+
