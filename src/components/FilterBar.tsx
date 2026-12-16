@@ -317,7 +317,7 @@ export default function FilterBar({
             onChange={(e) => setFilters({ verifiedOnly: e.target.checked })}
             className="accent-brand-500"
           />
-          已核验
+          模拟核验
         </label>
       </div>
 
@@ -386,3 +386,4 @@ export default function FilterBar({
     </section>
   );
 }
+
