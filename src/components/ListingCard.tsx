@@ -60,7 +60,7 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
         </span>
         {isPersonal && (
           <span className="absolute right-1.5 top-1.5 rounded-md bg-mint-500 px-1.5 py-0.5 text-[11px] font-semibold text-white shadow-sm">
-            0 佣金
+            个人样例
           </span>
         )}
       </div>
@@ -71,8 +71,8 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
         type="button"
         title={
           listing.platform === 'ziroom'
-            ? '自如域名受限，该小区在租房源在贝壳同步展示'
-            : `在${PLATFORM_LABELS[listing.platform]}中查看该小区房源`
+            ? '在贝壳搜索该小区房源'
+            : `在${PLATFORM_LABELS[listing.platform]}搜索该小区房源`
         }
         onClick={(e) => {
           // stopPropagation 阻断 React 合成事件冒泡到卡片 Link 的 onClick；
@@ -85,7 +85,7 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
         className="absolute right-3 top-3 z-10 inline-flex items-center gap-1 rounded-lg border border-charcoal-200/80 bg-white/95 px-2 py-1 text-xs font-medium text-charcoal-500 opacity-0 shadow-sm backdrop-blur-sm transition-all hover:border-brand-300 hover:text-brand-600 focus:opacity-100 group-hover:opacity-100"
       >
         <ExternalLink size={12} />
-        平台直达
+        平台搜索
       </button>
 
       {/* 内容 */}
@@ -95,7 +95,9 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
             {listing.title}
           </h3>
           {listing.isVerified && (
-            <BadgeCheck size={14} className="mt-0.5 shrink-0 text-mint-600" />
+            <span title="演示核验标识，非平台核验">
+              <BadgeCheck size={14} className="mt-0.5 shrink-0 text-mint-600" />
+            </span>
           )}
         </div>
 
@@ -157,7 +159,7 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
             </div>
             {priceDevPct <= -12 && (
               <span className="rounded bg-mint-50 px-1.5 py-0.5 text-[11px] font-medium text-mint-700">
-                低于市场 {Math.abs(priceDevPct)}%
+                低于模型参考价 {Math.abs(priceDevPct)}%
               </span>
             )}
           </div>
@@ -172,3 +174,4 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
 
 export const ListingCard = memo(ListingCardImpl);
 export default ListingCard;
+
