@@ -50,7 +50,7 @@ export interface HouseListing {
   nearSubway: boolean;
   images: number; // 图片数
   publishedAt: number; // 发布时间戳
-  isVerified: boolean; // 已核验
+  isVerified: boolean; // 演示用模拟核验标签，不代表平台审核
   landlord: string; // 房东/经纪人昵称
   sourceUrl: string; // 平台链接
 }
@@ -80,3 +80,4 @@ export const RENT_TYPE_LABELS: Record<RentType, string> = {
   shared: '合租',
   apartment: '公寓',
 };
+
