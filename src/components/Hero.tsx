@@ -26,7 +26,7 @@ function HeroImpl() {
         <div>
           <div className="mb-2.5 inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-medium backdrop-blur-sm">
             <MapPin size={12} />
-            专注天津 · {formatNumber(totalCount)} 套真实在租房源
+            天津租房演示 · {formatNumber(totalCount)} 套模拟样例
           </div>
           <h2 className="text-3xl font-bold leading-tight tracking-wide sm:text-4xl">
             在天津，找一个
@@ -34,8 +34,7 @@ function HeroImpl() {
           </h2>
           {/* 移动端隐藏长描述，压缩 Hero 高度让核心内容前移 */}
           <p className="mt-3 hidden max-w-lg text-sm leading-relaxed text-white/75 sm:block">
-            一次搜索，聚合链家、贝壳、安居客、58 同城、自如与个人房东直租，
-            地铁沿线、价格走势、房东直租一站可比。
+            用模拟数据体验筛选、地图和租金分析。房源与租金并非实时挂牌；平台按钮会打开对应小区的搜索页供你查看最新信息。
           </p>
         </div>
 
@@ -70,3 +69,4 @@ function HeroImpl() {
 
 export const Hero = memo(HeroImpl);
 export default Hero;
+
