@@ -1,57 +1,36 @@
-# React + TypeScript + Vite
+# 觅巢 · 天津租房演示
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+一个基于 React、TypeScript 和 Vite 的天津租房界面演示，包含筛选、地图、详情、收藏和租金统计。
 
-Currently, two official plugins are available:
+## 数据说明
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+房源由本地生成器合成，用于展示界面和验证大数据量下的筛选、列表及地图性能。区域、小区和地铁信息参考天津公开信息，但每条房源的租金、户型、楼层、房东、发布时间和核验状态均为模拟值，不代表真实挂牌或实时可租。数量设置增加的是演示样本，不会增加真实房源。卡片上的平台按钮会打开对应平台的小区搜索页；请以平台页面显示的实时信息为准。
 
-## Expanding the ESLint configuration
+默认载入 50,000 条样例，最多 50,000 条。列表使用虚拟滚动，地图最多抽样显示 400 个点。
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+## 本地运行
 
-```js
-export default tseslint.config({
-  extends: [
-    // Remove ...tseslint.configs.recommended and replace with this
-    ...tseslint.configs.recommendedTypeChecked,
-    // Alternatively, use this for stricter rules
-    ...tseslint.configs.strictTypeChecked,
-    // Optionally, add this for stylistic rules
-    ...tseslint.configs.stylisticTypeChecked,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+需要 Node.js 20 或更高版本。
+
+```sh
+npm ci
+npm run dev
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+也可运行 `npm start` 启动 Vite 开发服务器。Vite 默认使用 3000 端口并监听网络接口。
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## 检查与构建
 
-export default tseslint.config({
-  extends: [
-    // other configs...
-    // Enable lint rules for React
-    reactX.configs['recommended-typescript'],
-    // Enable lint rules for React DOM
-    reactDom.configs.recommended,
-  ],
-  languageOptions: {
-    // other options...
-    parserOptions: {
-      project: ['./tsconfig.node.json', './tsconfig.app.json'],
-      tsconfigRootDir: import.meta.dirname,
-    },
-  },
-})
+```sh
+npm run check
+npm run lint
+npm run build
+npm run preview
 ```
+
+`npm run bench` 会测量 1,200、10,000 和 50,000 条样例下的数据生成、筛选、排序及内存占用。
+
+## Docker 部署
+
+仓库附有多阶段 Dockerfile：构建 React 静态资源后由 Nginx 服务，并为前端路由配置回退。构建镜像前可先执行 `npm run check`、`npm run lint` 和 `npm run build`。
+
