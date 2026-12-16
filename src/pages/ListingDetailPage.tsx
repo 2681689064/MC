@@ -104,7 +104,7 @@ export default function ListingDetailPage() {
             )}
           </div>
 
-          {/* 价格 + 市场参考价核验 */}
+          {/* 模型租金参考 */}
           <div className="mt-4 rounded-2xl bg-white p-4 shadow-sm">
             <div className="flex flex-wrap items-end justify-between gap-2">
               <div>
@@ -116,7 +116,7 @@ export default function ListingDetailPage() {
                   约合 ¥{Math.round(listing.price / listing.areaSize)}/㎡·月
                 </span>
               </div>
-              {/* 价格核验徽章：与市场参考价的偏离档位 */}
+              {/* 演示租金与模型参考价的偏离档位 */}
               <span
                 className={cn(
                   'inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium',
@@ -128,22 +128,21 @@ export default function ListingDetailPage() {
                 {priceLevel === 'low' && <TrendingDown size={13} />}
                 {priceLevel === 'high' && <TrendingUp size={13} />}
                 {priceLevel === 'fair' && <ShieldCheck size={13} />}
-                {priceLevel === 'low' && `低于市场 ${Math.abs(devPct)}%`}
+                {priceLevel === 'low' && `低于模型参考价 ${Math.abs(devPct)}%`}
                 {priceLevel === 'fair' &&
-                  (devPct === 0 ? '与市场一致' : `贴近市场 ${devPct > 0 ? '+' : ''}${devPct}%`)}
-                {priceLevel === 'high' && `高于市场 ${devPct}%`}
+                  (devPct === 0 ? '接近模型参考价' : `接近模型参考价 ${devPct > 0 ? '+' : ''}${devPct}%`)}
+                {priceLevel === 'high' && `高于模型参考价 ${devPct}%`}
               </span>
             </div>
             <div className="mt-2.5 flex items-center gap-2 border-t border-charcoal-100 pt-2.5 text-xs text-charcoal-400">
               <ShieldCheck size={13} className="shrink-0 text-charcoal-400" />
               <span>
-                市场参考价 ¥{formatNumber(marketPrice)}/月（按{listing.district}
-                同档户型/装修校准）·{' '}
+                模型参考价 ¥{formatNumber(marketPrice)}/月（由演示规则估算，非实时市场核验）·{' '}
                 {priceLevel === 'low'
-                  ? '报价明显偏低，建议了解房屋状况后尽快联系'
+                  ? '样例报价低于模型参考值'
                   : priceLevel === 'fair'
-                    ? '价格处于正常区间，可信度高'
-                    : '报价偏高，可尝试议价'}
+                    ? '样例报价接近模型参考值'
+                    : '样例报价高于模型参考值'}
               </span>
             </div>
           </div>
@@ -175,15 +174,7 @@ export default function ListingDetailPage() {
               房源信息构成
             </div>
             <div className="mt-1.5 leading-relaxed">
-              小区「{listing.community}」为{listing.district}
-              {listing.area}真实在租小区 · 地铁信息取自板块真实线路
-              {listing.nearSubway ? `（${listing.subwayLine} ${listing.subwayStation}）` : '（周边暂无地铁覆盖）'} ·
-              价格按天津市场租金基准校准
-              {listing.isVerified && (
-                <>
-                  {' '}· <span className="text-mint-600">已通过价格核验</span>
-                </>
-              )}
+              本条为系统生成的演示数据：小区、区域和地铁线路参考天津公开信息，租金与室内信息为模拟值，不代表真实挂牌或实时可租。平台按钮只会打开对应小区的搜索页；核验标识也仅用于演示。
             </div>
           </div>
 
@@ -222,3 +213,4 @@ export default function ListingDetailPage() {
     </div>
   );
 }
+
