@@ -29,7 +29,7 @@ interface StatCardProps {
   value: string;
   hint?: string;
   icon: React.ReactNode;
-  /** 强调样式：仅用于核心指标"在线房源"，其余保持中性 */
+  /** 强调样式：仅用于核心指标"模拟房源"，其余保持中性 */
   emphasized?: boolean;
 }
 
@@ -109,14 +109,14 @@ export default function StatsBar() {
        恰好排满无第二行空白；图表卡高度对齐数字卡，整体紧凑 */
     <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
       <StatCard
-        label="在线房源"
+        label="模拟房源"
         value={formatNumber(listings.length)}
         hint={`筛选 ${formatNumber(filtered.length)} 套`}
         icon={<Building2 size={13} />}
         emphasized
       />
       <StatCard
-        label="平均月租"
+        label="模拟平均月租"
         value={`¥${formatNumber(avgPrice)}`}
         hint={`¥${avgPsm}/㎡·月`}
         icon={<Coins size={13} />}
@@ -129,9 +129,9 @@ export default function StatsBar() {
         icon={<Train size={13} />}
       />
       <StatCard
-        label="已核验"
+        label="模拟核验"
         value={`${verifiedRate}%`}
-        hint={`${formatNumber(verifiedCount)} 套已核验`}
+        hint={`${formatNumber(verifiedCount)} 套带模拟标签`}
         icon={<BadgeCheck size={13} />}
       />
 
@@ -225,3 +225,4 @@ export default function StatsBar() {
     </section>
   );
 }
+
