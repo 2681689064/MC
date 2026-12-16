@@ -47,9 +47,7 @@ const DISTRICT_WEIGHTS: Record<string, number> = {
   津南区: 1.1,
 };
 
-// 区域价格系数（按真实在租房源抽样校准，基准 36 元/㎡·月）
-// 抽样参考：和平吉利花园 73㎡ 4200 元、河西红波里 61㎡ 3200 元、
-// 南开凤园北里 35㎡ 1550 元、津南咸水沽 82㎡ 1100 元、北仓荣翔园 75㎡ 1600 元
+// 演示租金的区域系数；用于生成合理区间的样例值，不表示实时挂牌价格。
 const DISTRICT_PRICE_FACTOR: Record<string, number> = {
   和平区: 1.55,
   河西区: 1.3,
@@ -63,7 +61,7 @@ const DISTRICT_PRICE_FACTOR: Record<string, number> = {
   津南区: 0.5,
 };
 
-const BASE_PRICE_PER_SQM = 36; // 元/㎡·月，按天津真实市场校准
+const BASE_PRICE_PER_SQM = 36; // 演示租金基准：元/㎡·月
 
 const PLATFORMS: Platform[] = [
   'lianjia',
@@ -180,22 +178,11 @@ interface GenerateOptions {
   seed?: number;
 }
 
-// ---------- 平台真实链接 ----------
-// 全部为实测验证过的真实地址：
-//  - 链家/贝壳：优先小区 ID 直达页 /zufang/c{ID}/（真实小区在租列表，
-//    ID 抓取自贝壳各区房源页；链家与贝壳共用同一套小区 ID），
-//    未收录小区回退官方关键词搜索 /rs关键词/
-//  - 安居客：?kw= 关键词搜索（真实浏览器实测返回该小区真实房源）
-//  - 58同城：?key= 官方关键词搜索格式
-//  - 自如：ziroom 域名被腾讯 EdgeOne WAF 硬拦截（外部点击直接
-//    "Restricted Access"），自如房源在贝壳有同步展示，改跳贝壳小区页
-//  - 个人房东：安居客关键词搜索（l2 个人房源栏目实测会触发 58 系
-//    反爬验证码，改用与普通搜索一致的、实测点击可正常打开的路径）
+// ---------- 外部平台小区搜索入口 ----------
+// 生成的样例不是平台中的具体挂牌；此处仅按平台与小区名构造搜索入口。
 function buildSourceUrl(
   platform: Platform,
-  community: string,
-  _district: string,
-  _rentType: RentType,
+  community: string
 ): string {
   const kw = encodeURIComponent(community);
   const cid = BEIKE_COMMUNITY_IDS[community];
@@ -223,9 +210,8 @@ function buildSourceUrl(
 }
 
 /**
- * 生成房源数据集。默认 20000 条（六平台聚合的真实市场规模），上限 50000 条。
- * 数据基于真实参考生成：真实小区（贝壳/安居客/自如在租小区）、
- * 真实板块坐标、真实地铁站与线路、真实市场租金校准。
+ * 生成演示用房源样本，不是平台实时在租数据。区域、小区和地铁参考天津公开信息，
+ * 数量可用于压测筛选、列表和地图性能；增大数量不会增加真实可租房源。
  */
 export function generateListings({ count, seed = 20260824 }: GenerateOptions): HouseListing[] {
   const rand = mulberry32(seed);
@@ -282,7 +268,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
     const floor = randInt(rand, 1, totalFloor);
     const floorLevel = floorLevelFrom(floor, totalFloor);
 
-    // 价格：按真实市场校准（区域/类型/装修/楼层/地铁因子）
+    // 价格：按演示模型的区域/类型/装修/楼层/地铁系数生成
     const districtFactor = DISTRICT_PRICE_FACTOR[district.name] ?? 1;
     const rentFactor =
       rentType === 'whole' ? 1 : rentType === 'apartment' ? 1.1 : 0.55;
@@ -306,14 +292,12 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
       decoFactor *
       floorFactor *
       subwayFactor;
-    // 真实市场的价格分散：多数贴近基准、少量笋盘（业主急租）、部分虚高
-    // 扰动 0.87–1.17 → 约 74% 正常区间 / 3% 笋盘 / 23% 偏高，贴近真实挂牌分布
+    // 模拟价格分散：多数接近参考值，少量偏低，部分偏高
     const drift = 0.87 + rand() * 0.3;
     // 合租按间计价，整数化到 50
     const price = Math.max(600, Math.round((rawPrice * drift) / 50) * 50);
 
-    // 核验为规则驱动而非随机：价格偏离市场基准越大越难通过核验
-    // （模拟真实平台的假房源治理——虚高挂牌核验通过率显著更低）
+    // 生成演示用核验标签；不代表真实平台审核或房源真实性。
     const dev = Math.abs(price - rawPrice) / rawPrice;
     const verifiedProb = dev < 0.08 ? 0.92 : dev < 0.15 ? 0.72 : 0.3;
 
@@ -361,7 +345,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
       publishedAt,
       isVerified: rand() < verifiedProb,
       landlord: pick(rand, LANDLORD_NAMES),
-      sourceUrl: buildSourceUrl(platform, community, district.name, rentType),
+      sourceUrl: buildSourceUrl(platform, community),
     };
   }
 
@@ -405,18 +389,29 @@ export function estimateMarketPrice(listing: HouseListing): number {
 }
 
 export const MAX_LISTING_COUNT = 50000;
-export const DEFAULT_LISTING_COUNT = 20000;
+export const DEFAULT_LISTING_COUNT = MAX_LISTING_COUNT;
 
-/** 按 count 缓存生成结果（确定性 PRNG 保证同 count 结果一致） */
+/** 最多保留最近使用的 3 份数据集，避免切换自定义规模后缓存长期占用过多内存。 */
 const cache = new Map<number, HouseListing[]>();
+const MAX_CACHED_DATASETS = 3;
 
 export function getListings(count: number): HouseListing[] {
-  const n = Math.min(MAX_LISTING_COUNT, Math.max(1, Math.round(count)));
+  const safeCount = Number.isFinite(count) ? Math.round(count) : DEFAULT_LISTING_COUNT;
+  const n = Math.min(MAX_LISTING_COUNT, Math.max(1, safeCount));
   let data = cache.get(n);
-  if (!data) {
-    data = generateListings({ count: n });
-    if (cache.size >= 8) cache.clear(); // 简单容量控制
+  if (data) {
+    // Map 保留插入顺序：命中后移到末尾，淘汰时删除最久未使用项。
+    cache.delete(n);
     cache.set(n, data);
+    return data;
   }
+
+  data = generateListings({ count: n });
+  if (cache.size >= MAX_CACHED_DATASETS) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  cache.set(n, data);
   return data;
 }
+
