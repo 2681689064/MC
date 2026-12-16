@@ -54,8 +54,9 @@ export default function HomePage() {
 
       {/* charcoal-500 保证小字对比度 ≥ 4.5:1 */}
       <footer className="border-t border-charcoal-100 py-5 text-center text-xs text-charcoal-500">
-        觅巢 · 天津租房聚合平台 · 数据为模拟生成，仅用于功能演示
+        觅巢 · 天津租房界面演示 · 房源数据为模拟生成
       </footer>
     </div>
   );
 }
+
