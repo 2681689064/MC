@@ -1,4 +1,4 @@
 @echo off
-set PATH=%PATH%;C:\Program Files\nodejs
-cd /d "c:\Users\26816\Desktop\找房软件"
+cd /d "%~dp0"
 call npm run check
+
