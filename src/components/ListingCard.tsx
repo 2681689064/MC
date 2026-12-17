@@ -71,7 +71,7 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
         type="button"
         title={
           listing.platform === 'ziroom'
-            ? '在贝壳搜索该小区房源'
+            ? '在自如搜索同类房源'
             : `在${PLATFORM_LABELS[listing.platform]}搜索该小区房源`
         }
         onClick={(e) => {
@@ -174,4 +174,3 @@ function ListingCardImpl({ listing }: { listing: HouseListing }) {
 
 export const ListingCard = memo(ListingCardImpl);
 export default ListingCard;
-

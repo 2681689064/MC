@@ -35,21 +35,20 @@ interface StatCardProps {
 
 function StatCard({ label, value, hint, icon, emphasized }: StatCardProps) {
   return (
-    // 统一中性色系：图标灰、数值深灰，仅核心指标用品牌橙强调，避免多色花哨
-    <div className="flex flex-col justify-center rounded-2xl bg-white px-4 py-3.5 shadow-sm transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md">
-      <div className="flex items-center gap-1.5 text-xs text-charcoal-400">
-        <span className={emphasized ? 'text-brand-500' : 'text-charcoal-400'}>{icon}</span>
+    <div className="group flex min-h-[126px] flex-col justify-center rounded-[20px] border border-[#e9e6df] bg-white/90 px-4 py-4 shadow-[0_2px_8px_rgba(35,48,46,.035)] transition duration-200 hover:-translate-y-0.5 hover:border-[#d6e1d9] hover:shadow-[0_12px_30px_rgba(35,48,46,.08)] sm:px-5">
+      <div className="flex items-center gap-2 text-xs font-medium tracking-wide text-charcoal-400">
+        <span className={emphasized ? 'text-[#e95e40]' : 'text-[#32816e]'}>{icon}</span>
         {label}
       </div>
       <div
         className={cn(
-          'mt-1 text-lg font-semibold tabular-nums',
-          emphasized ? 'text-brand-600' : 'text-charcoal-900',
+          'mt-1.5 text-[1.65rem] font-semibold tabular-nums tracking-tight',
+          emphasized ? 'text-[#d85034]' : 'text-[#183139]',
         )}
       >
         {value}
       </div>
-      {hint && <div className="mt-0.5 text-xs text-charcoal-400">{hint}</div>}
+      {hint && <div className="mt-1 text-[11px] text-charcoal-400">{hint}</div>}
     </div>
   );
 }
@@ -101,13 +100,12 @@ export default function StatsBar() {
     }
     return Array.from(map.entries())
       .map(([name, value]) => ({ name, value }))
-      .sort((a, b) => b.value - a.value);
+      .sort((a, b) => b.value - a.value)
+      .slice(0, 12);
   }, [listings]);
 
   return (
-    /* lg 8 列一行：4 数字卡(各1列) + 平台分布(2列) + 区域分布(2列)，
-       恰好排满无第二行空白；图表卡高度对齐数字卡，整体紧凑 */
-    <section className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+    <section aria-label="房源数据概览" className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4 lg:gap-5">
       <StatCard
         label="模拟房源"
         value={formatNumber(listings.length)}
@@ -135,22 +133,21 @@ export default function StatsBar() {
         icon={<BadgeCheck size={13} />}
       />
 
-      {/* 平台分布：左侧小环图 + 右侧两列带数值图例，填满卡宽消除空洞 */}
-      <div className="col-span-2 flex flex-col rounded-2xl bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md">
-        <div className="text-xs text-charcoal-400">
-          <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-brand-400" />
-          平台分布
+      <div className="col-span-2 min-h-[184px] rounded-[20px] border border-[#e9e6df] bg-white/90 p-4 shadow-[0_2px_8px_rgba(35,48,46,.035)] transition hover:shadow-[0_12px_30px_rgba(35,48,46,.08)] sm:p-5">
+        <div className="flex items-center justify-between">
+          <div className="text-sm font-semibold text-[#183139]">房源来源</div>
+          <span className="rounded-full bg-[#f2f4ef] px-2.5 py-1 text-[10px] font-medium text-[#708178]">样本分布</span>
         </div>
         <div className="flex flex-1 items-center gap-3">
-          <div className="h-16 w-16 shrink-0">
+          <div className="h-20 w-20 shrink-0 sm:h-[92px] sm:w-[92px]">
             <ResponsiveContainer width="100%" height="100%">
               <PieChart>
                 <Pie
                   data={platformData}
                   dataKey="value"
                   nameKey="name"
-                  innerRadius={23}
-                  outerRadius={31}
+                  innerRadius={28}
+                  outerRadius={40}
                   paddingAngle={1}
                   stroke="none"
                 >
@@ -169,7 +166,7 @@ export default function StatsBar() {
               </PieChart>
             </ResponsiveContainer>
           </div>
-          <div className="grid flex-1 grid-cols-2 gap-x-3 gap-y-1 text-xs text-charcoal-600">
+          <div className="grid flex-1 grid-cols-2 gap-x-4 gap-y-2 text-xs text-charcoal-600">
             {platformData.map((d) => (
               <span key={d.key} className="inline-flex items-center gap-1.5">
                 <span
@@ -186,10 +183,10 @@ export default function StatsBar() {
         </div>
       </div>
 
-      <div className="col-span-2 flex flex-col rounded-2xl bg-white p-4 shadow-sm transition-all duration-200 hover:shadow-md">
-        <div className="mb-1 text-xs text-charcoal-400">
-          <span className="mr-1.5 inline-block h-1.5 w-1.5 rounded-full bg-amber-400" />
-          区域分布
+      <div className="col-span-2 min-h-[184px] rounded-[20px] border border-[#e9e6df] bg-white/90 p-4 shadow-[0_2px_8px_rgba(35,48,46,.035)] transition hover:shadow-[0_12px_30px_rgba(35,48,46,.08)] sm:p-5">
+        <div className="mb-1 flex items-center justify-between">
+          <div className="text-sm font-semibold text-[#183139]">城市分布</div>
+          <span className="rounded-full bg-[#fbf1e8] px-2.5 py-1 text-[10px] font-medium text-[#b36b44]">广东各市</span>
         </div>
         <div className="h-20">
           <ResponsiveContainer width="100%" height="100%">
@@ -213,8 +210,8 @@ export default function StatsBar() {
               />
               <defs>
                 <linearGradient id="districtBar" x1="0" y1="0" x2="0" y2="1">
-                  <stop offset="0%" stopColor="#FF9E71" />
-                  <stop offset="100%" stopColor="#FF5516" />
+                  <stop offset="0%" stopColor="#75b19d" />
+                  <stop offset="100%" stopColor="#32816e" />
                 </linearGradient>
               </defs>
               <Bar dataKey="value" radius={[3, 3, 0, 0]} fill="url(#districtBar)" />
@@ -225,4 +222,3 @@ export default function StatsBar() {
     </section>
   );
 }
-

@@ -30,6 +30,11 @@ export interface MapPin {
 
 export type LocationStatus = 'idle' | 'locating' | 'ok' | 'error';
 
+/** 本站覆盖广东省；超出省域时不使用远距离坐标过滤本地样例。 */
+export function isInGuangdong(lng: number, lat: number): boolean {
+  return lng >= 109.5 && lng <= 117.5 && lat >= 20.0 && lat <= 25.7;
+}
+
 export interface Filters {
   keyword: string;
   district: string; // '' = 全部
@@ -78,7 +83,7 @@ interface ListingState {
   setPageSize: (n: number) => void;
   /** 请求浏览器定位；成功返回位置，失败返回 null */
   requestLocation: () => Promise<UserLocation | null>;
-  /** 定位失败时的降级：使用天津市中心模拟位置（标注为模拟） */
+  /** 定位失败或超出服务省份时的降级：使用广州中心模拟位置（标注为模拟） */
   setMockLocation: () => void;
   /** 地图标点：设置搜索锚点。keepRadius=true 时保持当前半径（含"不限"），用于拖拽调整 */
   setMapPin: (lng: number, lat: number, opts?: { keepRadius?: boolean }) => void;
@@ -235,6 +240,10 @@ export const useListingStore = create<ListingState>((set, get) => ({
         lat: pos.coords.latitude,
         accuracy: pos.coords.accuracy,
       };
+      if (!isInGuangdong(loc.lng, loc.lat)) {
+        set({ userLocation: null, locationStatus: 'error', _sig: '' });
+        return null;
+      }
       set({ userLocation: loc, locationStatus: 'ok', _sig: '' });
       return loc;
     } catch {
@@ -244,9 +253,9 @@ export const useListingStore = create<ListingState>((set, get) => ({
   },
 
   setMockLocation: () => {
-    // 天津市中心（和平区附近），精度按市级 IP 定位近似 5km
+    // 广州市中心，精度按省会城市模拟位置近似 5km
     set({
-      userLocation: { lng: 117.2145, lat: 39.1171, accuracy: 5000 },
+      userLocation: { lng: 113.2644, lat: 23.1291, accuracy: 5000 },
       locationStatus: 'ok',
       _sig: '',
     });

@@ -7,9 +7,16 @@ import { traeBadgePlugin } from 'vite-plugin-trae-solo-badge';
 export default defineConfig({
   server: {
     host: true,   // 监听所有网络接口，局域网内其他设备可通过本机 IP 访问
-    port: 3000,
+    port: Number(process.env.VITE_PORT || 3000),
     strictPort: true,  // 固定端口：被占用时报错而非切换，避免端口混乱
-    open: true,
+    open: process.env.VITE_OPEN !== 'false',
+    proxy: {
+      '/api': {
+        target: process.env.API_PROXY_TARGET || 'http://127.0.0.1:3001',
+        // Keep the browser's original Host so the same-origin API guard accepts localhost:3000.
+        changeOrigin: false,
+      },
+    },
   },
   build: {
     sourcemap: 'hidden',

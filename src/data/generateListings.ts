@@ -6,11 +6,7 @@ import type {
   Platform,
   RentType,
 } from '../types/house';
-import {
-  BEIKE_COMMUNITY_IDS,
-  DISTRICTS,
-  LANDLORD_NAMES,
-} from './tianjin';
+import { DISTRICTS, LANDLORD_NAMES } from './guangdong';
 
 // ---------- 确定性伪随机（mulberry32），保证同 count 下结果稳定 ----------
 function mulberry32(seed: number) {
@@ -33,33 +29,7 @@ function randInt(rand: () => number, min: number, max: number): number {
   return Math.floor(rand() * (max - min + 1)) + min;
 }
 
-// 区域权重：市中心房源更密集（参考贝壳各区域在租套数比例）
-const DISTRICT_WEIGHTS: Record<string, number> = {
-  和平区: 1.4,
-  河西区: 1.6,
-  南开区: 1.6,
-  河北区: 0.9,
-  河东区: 1.0,
-  红桥区: 0.8,
-  北辰区: 1.0,
-  东丽区: 0.9,
-  西青区: 0.8,
-  津南区: 1.1,
-};
-
-// 演示租金的区域系数；用于生成合理区间的样例值，不表示实时挂牌价格。
-const DISTRICT_PRICE_FACTOR: Record<string, number> = {
-  和平区: 1.55,
-  河西区: 1.3,
-  南开区: 1.25,
-  河北区: 0.95,
-  河东区: 1.05,
-  红桥区: 0.82,
-  北辰区: 0.72,
-  东丽区: 0.65,
-  西青区: 0.72,
-  津南区: 0.5,
-};
+// 各城市样本占比与租金系数仅用于生成多样化的演示样例，不代表市场挂牌数据。
 
 const BASE_PRICE_PER_SQM = 36; // 演示租金基准：元/㎡·月
 
@@ -180,37 +150,26 @@ interface GenerateOptions {
 
 // ---------- 外部平台小区搜索入口 ----------
 // 生成的样例不是平台中的具体挂牌；此处仅按平台与小区名构造搜索入口。
-function buildSourceUrl(
-  platform: Platform,
-  community: string
-): string {
+function buildSourceUrl(platform: Platform, cityName: string, citySlug: string, community: string): string {
   const kw = encodeURIComponent(community);
-  const cid = BEIKE_COMMUNITY_IDS[community];
   switch (platform) {
     case 'lianjia':
-      return cid
-        ? `https://tj.lianjia.com/zufang/${cid}/`
-        : `https://tj.lianjia.com/zufang/rs${kw}/`;
+      return `https://${citySlug}.lianjia.com/zufang/rs${kw}/`;
     case 'beike':
-      return cid
-        ? `https://tj.zu.ke.com/zufang/${cid}/`
-        : `https://tj.zu.ke.com/zufang/rs${kw}/`;
+      return `https://${citySlug}.zu.ke.com/zufang/rs${kw}/`;
     case 'anjuke':
-      return `https://tj.zu.anjuke.com/fangyuan/?kw=${kw}`;
+      return `https://${citySlug}.zu.anjuke.com/fangyuan/?kw=${kw}`;
     case '58':
-      return `https://tj.58.com/chuzu/?key=${kw}`;
+      return `https://${citySlug}.58.com/chuzu/?key=${kw}`;
     case 'ziroom':
-      // 自如域名被 WAF 硬拦截，自如托管房源在贝壳同步展示
-      return cid
-        ? `https://tj.zu.ke.com/zufang/${cid}/`
-        : `https://tj.zu.anjuke.com/fangyuan/?kw=${kw}`;
+      return `https://www.ziroom.com/z/zufang/?q=${kw}`;
     default:
-      return `https://tj.zu.anjuke.com/fangyuan/?kw=${kw}`;
+      return `https://www.baidu.com/s?wd=${encodeURIComponent(`${cityName} ${community} 房东直租`)}`;
   }
 }
 
 /**
- * 生成演示用房源样本，不是平台实时在租数据。区域、小区和地铁参考天津公开信息，
+ * 生成演示用房源样本，不是平台实时在租数据。城市、片区与坐标用于广东省范围演示，
  * 数量可用于压测筛选、列表和地图性能；增大数量不会增加真实可租房源。
  */
 export function generateListings({ count, seed = 20260824 }: GenerateOptions): HouseListing[] {
@@ -220,7 +179,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
   // 预计算区域加权抽样池，避免每条重复计算
   const districtPool: typeof DISTRICTS = [];
   for (const d of DISTRICTS) {
-    const w = DISTRICT_WEIGHTS[d.name] ?? 1;
+    const w = d.weight;
     const n = Math.max(1, Math.round(w * 10));
     for (let i = 0; i < n; i++) districtPool.push(d);
   }
@@ -230,7 +189,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
   for (let i = 0; i < count; i++) {
     const district = pick(rand, districtPool);
     const block = pick(rand, district.blocks);
-    // 真实小区名（来自贝壳/安居客/自如在租小区数据）
+    // 使用城市片区标签生成示例小区名，不代表真实挂牌房源。
     const community = pick(rand, block.communities);
 
     // 坐标：真实板块中心附近小幅撒点（±0.005°，约 500m）
@@ -269,7 +228,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
     const floorLevel = floorLevelFrom(floor, totalFloor);
 
     // 价格：按演示模型的区域/类型/装修/楼层/地铁系数生成
-    const districtFactor = DISTRICT_PRICE_FACTOR[district.name] ?? 1;
+    const districtFactor = district.priceFactor;
     const rentFactor =
       rentType === 'whole' ? 1 : rentType === 'apartment' ? 1.1 : 0.55;
     const decoFactor =
@@ -305,7 +264,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
     const publishedAt = now - publishedDaysAgo * 86400000 - randInt(rand, 0, 86400000);
 
     listings[i] = {
-      id: `TJ${String(i + 1).padStart(6, '0')}`,
+      id: `GD${String(i + 1).padStart(6, '0')}`,
       title: buildTitle(
         rand,
         platform,
@@ -345,7 +304,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
       publishedAt,
       isVerified: rand() < verifiedProb,
       landlord: pick(rand, LANDLORD_NAMES),
-      sourceUrl: buildSourceUrl(platform, community),
+      sourceUrl: buildSourceUrl(platform, district.name, district.slug, community),
     };
   }
 
@@ -359,7 +318,7 @@ export function generateListings({ count, seed = 20260824 }: GenerateOptions): H
  * （不含生成时的随机扰动），作为「价格核验」的比对基准。
  */
 export function estimateMarketPrice(listing: HouseListing): number {
-  const districtFactor = DISTRICT_PRICE_FACTOR[listing.district] ?? 1;
+  const districtFactor = DISTRICTS.find((city) => city.name === listing.district)?.priceFactor ?? 1;
   const rentFactor =
     listing.rentType === 'whole' ? 1 : listing.rentType === 'apartment' ? 1.1 : 0.55;
   const decoFactor =
@@ -414,4 +373,3 @@ export function getListings(count: number): HouseListing[] {
   cache.set(n, data);
   return data;
 }
-

@@ -19,7 +19,7 @@ import {
 } from '@/types/house';
 import { cn, formatNumber } from '@/lib/utils';
 
-const TIANJIN_CENTER: [number, number] = [39.13, 117.2];
+const GUANGDONG_CENTER: [number, number] = [23.4, 113.6];
 const MAX_MARKERS = 400;
 // 0 = 不限：保留标点作为距离参考锚点，但取消半径筛选
 const PIN_RADIUS_OPTIONS = [0, 1, 2, 3, 5, 10];
@@ -126,8 +126,8 @@ export default function MapView({ className }: { className?: string }) {
       )}
     >
       <MapContainer
-        center={TIANJIN_CENTER}
-        zoom={11}
+        center={GUANGDONG_CENTER}
+        zoom={6}
         scrollWheelZoom={false}
         className={cn('h-full w-full', pinMode && 'cursor-crosshair')}
       >

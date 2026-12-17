@@ -34,7 +34,7 @@ export default function LocationControl({ compact = false }: { compact?: boolean
     },
     error: {
       icon: <MapPinOff size={compact ? 14 : 16} />,
-      label: '定位失败，点此重试',
+      label: '定位不可用 / 广东服务范围外',
       cls: 'border-orange-200 bg-orange-50 text-orange-600',
     },
   }[locationStatus];
@@ -45,7 +45,7 @@ export default function LocationControl({ compact = false }: { compact?: boolean
         type="button"
         onClick={handleLocate}
         disabled={locationStatus === 'locating'}
-        title="使用浏览器定位，支持附近找房与地图展示我的位置"
+        title="本站覆盖广东省；定位不可用或超出广东范围时，可切换到广州市中心模拟位置"
         className={cn(
           'inline-flex items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors',
           /* compact 与筛选栏其他控件统一 40px 高，顶底边对齐 */
@@ -60,7 +60,7 @@ export default function LocationControl({ compact = false }: { compact?: boolean
         <button
           type="button"
           onClick={setMockLocation}
-          title="浏览器定位不可用时，使用天津市中心位置体验附近找房"
+          title="使用广州市中心模拟位置体验附近找房"
           className="inline-flex h-10 items-center gap-1 rounded-xl border border-dashed border-blue-300 bg-blue-50 px-2 text-xs font-medium text-blue-600 transition hover:bg-blue-100"
         >
           <LocateFixed size={12} />

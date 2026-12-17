@@ -47,7 +47,7 @@ export default {
         },
       },
       fontFamily: {
-        display: ['"Noto Sans SC"', '"Source Han Sans SC"', 'system-ui', 'sans-serif'],
+        display: ['"Noto Serif SC"', '"Songti SC"', '"STSong"', 'serif'],
         body: ['"PingFang SC"', '"Hiragino Sans GB"', '"Microsoft YaHei"', 'system-ui', 'sans-serif'],
       },
       animation: {

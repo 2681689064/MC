@@ -174,7 +174,7 @@ export default function ListingDetailPage() {
               房源信息构成
             </div>
             <div className="mt-1.5 leading-relaxed">
-              本条为系统生成的演示数据：小区、区域和地铁线路参考天津公开信息，租金与室内信息为模拟值，不代表真实挂牌或实时可租。平台按钮只会打开对应小区的搜索页；核验标识也仅用于演示。
+              本条为系统生成的演示数据：城市、片区和地图点位用于广东省范围演示，租金与室内信息为模拟值，不代表真实挂牌或实时可租。平台按钮用于打开对应平台的城市搜索页；核验标识也仅用于演示。
             </div>
           </div>
 
@@ -195,7 +195,7 @@ export default function ListingDetailPage() {
                 className="inline-flex items-center gap-1.5 rounded-xl bg-brand-500 px-4 py-2.5 text-sm font-medium text-white shadow-sm shadow-brand-500/25 transition hover:bg-brand-600"
               >
                 {listing.platform === 'ziroom'
-                  ? '自如房源同步展示于贝壳，点击查看'
+                  ? '前往自如搜索同类房源'
                   : `前往${PLATFORM_LABELS[listing.platform]}查看原房源`}
                 <ExternalLink size={14} />
               </a>
@@ -213,4 +213,3 @@ export default function ListingDetailPage() {
     </div>
   );
 }
-

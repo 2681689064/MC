@@ -8,7 +8,7 @@ import {
   Map,
   Columns2,
 } from 'lucide-react';
-import { DISTRICTS } from '@/data/tianjin';
+import { DISTRICTS } from '@/data/guangdong';
 import { cn, formatNumber } from '@/lib/utils';
 import LocationControl from './LocationControl';
 import { SORT_OPTIONS, useListingStore, type SortKey } from '@/store/useListingStore';
@@ -67,11 +67,10 @@ function Chip({
       type="button"
       onClick={onClick}
       className={cn(
-        'rounded-full px-3 py-1 text-sm transition-colors',
-        // 激活态用近黑中性色，避免与品牌橙 CTA 争夺视觉焦点
+        'rounded-full px-3 py-1.5 text-[13px] transition-colors duration-150',
         active
-          ? 'bg-charcoal-900 text-white'
-          : 'text-charcoal-500 hover:bg-charcoal-100 hover:text-charcoal-800',
+          ? 'bg-[#183139] font-semibold text-white shadow-sm shadow-[#183139]/10'
+          : 'text-charcoal-500 hover:bg-[#edf3ef] hover:text-[#245c4f]',
       )}
     >
       {children}
@@ -107,7 +106,7 @@ export default function FilterBar({
   return (
     /* 单张筛选面板：搜索、条件、结果统计收拢在同一容器内，
        替代原先「工具栏卡 + 散浮 chips」的多层堆叠 */
-    <section className="space-y-3 rounded-2xl bg-white p-4 shadow-sm">
+    <section className="space-y-3.5 rounded-[22px] border border-[#e8e5dd] bg-white/95 p-4 shadow-[0_5px_24px_rgba(30,45,41,.045)] sm:space-y-4 sm:p-5">
       {/* 搜索 + 排序 + 定位 + 重置 */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
         <div className="relative flex-1">
@@ -120,7 +119,7 @@ export default function FilterBar({
             value={keywordDraft}
             onChange={(e) => setKeywordDraft(e.target.value)}
             placeholder="搜索小区 / 板块 / 地铁站 / 标题"
-            className="h-10 w-full rounded-xl bg-charcoal-50 pl-10 pr-3 text-sm outline-none transition placeholder:text-charcoal-400 focus:bg-white focus:ring-2 focus:ring-brand-200"
+            className="h-11 w-full rounded-xl border border-transparent bg-[#f5f5f2] pl-10 pr-3 text-sm text-[#183139] outline-none transition placeholder:text-charcoal-400 focus:border-[#b7d4c5] focus:bg-white focus:ring-4 focus:ring-[#32816e]/10"
           />
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -132,7 +131,7 @@ export default function FilterBar({
           <select
             value={sort}
             onChange={(e) => setSort(e.target.value as SortKey)}
-            className="h-10 rounded-xl bg-charcoal-50 px-3 text-sm text-charcoal-600 outline-none transition hover:bg-charcoal-100 focus:ring-2 focus:ring-brand-200"
+            className="h-11 rounded-xl border border-[#e9e7e1] bg-white px-3 text-sm text-charcoal-600 outline-none transition hover:bg-[#f7f7f3] focus:border-[#b7d4c5] focus:ring-4 focus:ring-[#32816e]/10"
           >
             {SORT_OPTIONS.map((o) => (
               <option key={o.key} value={o.key}>
@@ -145,7 +144,7 @@ export default function FilterBar({
             type="button"
             onClick={resetFilters}
             title="重置筛选条件"
-            className="inline-flex h-10 items-center gap-1 rounded-xl bg-charcoal-50 px-3 text-sm text-charcoal-600 transition hover:bg-charcoal-100"
+            className="inline-flex h-11 items-center gap-1 rounded-xl border border-[#e9e7e1] bg-white px-3 text-sm text-charcoal-600 transition hover:bg-[#f7f7f3]"
           >
             <RotateCcw size={14} />
             重置
@@ -206,8 +205,8 @@ export default function FilterBar({
       )}
 
       {/* 筛选行 */}
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-medium text-charcoal-400">区域</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#f0eee8] pt-3">
+        <span className="mr-1 min-w-8 text-[11px] font-semibold tracking-wide text-charcoal-400">城市</span>
         {districtOptions.map((d) => (
           <Chip
             key={d || 'all'}
@@ -219,8 +218,8 @@ export default function FilterBar({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-medium text-charcoal-400">来源</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#f0eee8] pt-3">
+        <span className="mr-1 min-w-8 text-[11px] font-semibold tracking-wide text-charcoal-400">来源</span>
         <Chip
           active={filters.platform === ''}
           onClick={() => setFilters({ platform: '' })}
@@ -239,8 +238,8 @@ export default function FilterBar({
       </div>
 
       {/* 类型/户型/装修：扁平化单行流式布局，chips 逐个换行填满行宽 */}
-      <div className="flex flex-wrap items-center gap-1.5 text-sm">
-        <span className="mr-0.5 text-xs font-medium text-charcoal-400">类型</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#f0eee8] pt-3 text-sm">
+        <span className="mr-0.5 text-[11px] font-semibold tracking-wide text-charcoal-400">类型</span>
         <Chip
           active={filters.rentType === ''}
           onClick={() => setFilters({ rentType: '' })}
@@ -286,8 +285,8 @@ export default function FilterBar({
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center gap-1.5">
-        <span className="mr-1 text-xs font-medium text-charcoal-400">租金</span>
+      <div className="flex flex-wrap items-center gap-1.5 border-t border-[#f0eee8] pt-3">
+        <span className="mr-1 min-w-8 text-[11px] font-semibold tracking-wide text-charcoal-400">租金</span>
         {PRICE_PRESETS.map((p) => {
           const active =
             filters.priceMin === p.min && filters.priceMax === p.max;
@@ -322,7 +321,7 @@ export default function FilterBar({
       </div>
 
       {/* 面板 footer：结果统计 + 数据规模（演示控制，视觉降级）+ 视图切换 */}
-      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-charcoal-100 pt-2.5 text-sm text-charcoal-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[#eae8e1] pt-3 text-sm text-charcoal-500">
         <span className="flex items-center">
           共{' '}
           <span className="mx-0.5 font-semibold tabular-nums text-charcoal-900">
@@ -386,4 +385,3 @@ export default function FilterBar({
     </section>
   );
 }
-
